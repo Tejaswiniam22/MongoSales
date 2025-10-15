@@ -1,0 +1,83 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 1) Insert dataset\
+db.sales.insertMany([\
+  \{ "saleId": 1, "product": "Laptop",     "category": "Electronics", "amount": 800, "date": "2024-01-10", "region": "North" \},\
+  \{ "saleId": 2, "product": "Mobile",     "category": "Electronics", "amount": 500, "date": "2024-02-15", "region": "South" \},\
+  \{ "saleId": 3, "product": "Shoes",      "category": "Fashion",     "amount": 200, "date": "2024-01-20", "region": "North" \},\
+  \{ "saleId": 4, "product": "TV",         "category": "Electronics", "amount": 1000,"date": "2024-03-05", "region": "West" \},\
+  \{ "saleId": 5, "product": "T-shirt",    "category": "Fashion",     "amount": 50,  "date": "2024-02-25", "region": "East" \},\
+  \{ "saleId": 6, "product": "Headphones", "category": "Electronics", "amount": 150, "date": "2024-04-01", "region": "South" \},\
+  \{ "saleId": 7, "product": "Watch",      "category": "Fashion",     "amount": 300, "date": "2024-03-15", "region": "North" \},\
+  \{ "saleId": 8, "product": "Laptop",     "category": "Electronics", "amount": 850, "date": "2024-02-12", "region": "West" \},\
+  \{ "saleId": 9, "product": "Shoes",      "category": "Fashion",     "amount": 250, "date": "2024-04-18", "region": "South" \}\
+]);\
+\
+A) Total sales amount per category\
+db.sales.aggregate([\
+  \{ $group: \{ _id: "$category", totalAmount: \{ $sum: "$amount" \} \} \},\
+  \{ $sort: \{ totalAmount: -1 \} \}\
+]);\
+\
+B) Month-wise total sales amount\
+db.sales.aggregate([\
+  \{ $addFields: \{ month: \{ $month: \{ $dateFromString: \{ dateString: "$date" \} \} \} \} \},\
+  \{ $group: \{ _id: "$month", totalAmount: \{ $sum: "$amount" \} \} \},\
+  \{ $sort: \{ _id: 1 \} \}\
+]);\
+\
+C) Highest-selling product (by revenue)\
+db.sales.aggregate([\
+  \{ $group: \{ _id: "$product", revenue: \{ $sum: "$amount" \} \} \},\
+  \{ $sort: \{ revenue: -1 \} \},\
+  \{ $limit: 1 \}\
+]);\
+\
+D) Average sale amount across all transactions\
+db.sales.aggregate([\
+  \{ $group: \{ _id: null, avgAmount: \{ $avg: "$amount" \} \} \}\
+]);\
+\
+E) Count of sales made in each month\
+db.sales.aggregate([\
+  \{ $addFields: \{ month: \{ $month: \{ $dateFromString: \{ dateString: "$date" \} \} \} \} \},\
+  \{ $group: \{ _id: "$month", count: \{ $sum: 1 \} \} \},\
+  \{ $sort: \{ _id: 1 \} \}\
+]);\
+\
+F) Total sales per region\
+db.sales.aggregate([\
+  \{ $group: \{ _id: "$region", totalAmount: \{ $sum: "$amount" \} \} \},\
+  \{ $sort: \{ totalAmount: -1 \} \}\
+]);\
+\
+G) Top 3 highest revenue-generating products\
+db.sales.aggregate([\
+  \{ $group: \{ _id: "$product", revenue: \{ $sum: "$amount" \} \} \},\
+  \{ $sort: \{ revenue: -1 \} \},\
+  \{ $limit: 3 \}\
+]);\
+\
+H) Total number of sales transactions per category\
+db.sales.aggregate([\
+  \{ $group: \{ _id: "$category", count: \{ $sum: 1 \} \} \},\
+  \{ $sort: \{ count: -1 \} \}\
+]);\
+\
+I) Average sales amount for each region\
+db.sales.aggregate([\
+  \{ $group: \{ _id: "$region", avgAmount: \{ $avg: "$amount" \}, count: \{ $sum: 1 \} \} \},\
+  \{ $sort: \{ avgAmount: -1 \} \}\
+]);\
+\
+J) Total sales for Electronics and Fashion separately\
+db.sales.aggregate([\
+  \{ $match: \{ category: \{ $in: ["Electronics","Fashion"] \} \} \},\
+  \{ $group: \{ _id: "$category", totalAmount: \{ $sum: "$amount" \} \} \}\
+]);\
+}
